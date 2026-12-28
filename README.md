@@ -5,17 +5,29 @@ release hypothesis. This is separate from the [EcoAIRE evidence-explorer website
 The applicant developed the extraction workflow with AI assistance. It is not a
 validated replacement for reading and reviewing the papers.
 
-## Workflow
+## How the agent works
 
-1. Read the selected PDF as page text and images.
-2. A Claude tool-using loop proposes study records, claims, tests and evidence.
-3. Code checks record structure and whether quotations and numerical strings occur
-   in the supplied passages. Rejected items can be corrected.
-4. A separate model call reviews the record. Disagreements are flagged for review.
-5. Save draft JSON locally. Human review and website editing are separate steps.
+The agent extracts claims, tests and H–O–C–E evidence from scientific papers into
+source-linked records.
+
+The prompt guides six stages: identifying claims, describing the study and its
+tests, collecting evidence, checking for omitted findings, checking consistency,
+and submitting the record. Within these stages, the model chooses which tools to
+call and how to revise its records. This stage order is prompt guidance, not a
+sequence enforced by the runner. Python executes the tools, checks the records
+and triggers a separate model review when the agent requests completion.
+
+| Component | Current implementation |
+| --- | --- |
+| Input | Full PDF and numbered text passages |
+| Model decisions | Which passages to search, pages to inspect and records to save or revise |
+| Program checks | Record structure, quotation matches, numerical-string presence, reference consistency and completion requirements |
+| Review | A separate model call checks evidence and flags disagreements; review feedback can prompt corrections |
+| Output | Structured draft JSON, tool-call traces and review flags for human inspection |
 
 These checks establish neither scientific correctness nor superior extraction
 accuracy. The agent's test labels are not automatically used as website RQ labels.
+Human review and website editing are separate steps.
 
 ## Tools and external dependencies
 
